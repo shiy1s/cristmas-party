@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Friend Picker 🎄</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <div class="eyebrow">A little Christmas magic</div>
+      <h1>Christmas Friend <span>🎄</span></h1>
+      <p>Pick your name, spin the wheel, and discover your Christmas friend.</p>
+    </header>
+
+    <section class="game-card">
+      <div class="wheel-frame">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel"><div class="wheel-center">🎁</div></div>
+      </div>
+
+      <div class="game-form" id="gameForm">
+        <label for="participant">Choose your name</label>
+        <select id="participant" {% if not participants %}disabled{% endif %}>
+          <option value="">Select your name...</option>
+          {% for person in participants %}
+            <option value="{{ person.id }}">{{ person.name }}</option>
+          {% endfor %}
+        </select>
+        <button class="primary-button" id="spinButton" {% if not participants %}disabled{% endif %}>
+          <span>🎡</span> Pick My Christmas Friend
+        </button>
+        <p class="small-note" id="remaining">{{ participants|length }} name(s) still waiting to play.</p>
+      </div>
+
+      <div class="result hidden" id="result" aria-live="polite">
+        <div class="result-kicker">Your Christmas friend is</div>
+        <div class="friend-name" id="friendName"></div>
+        <p>Keep it a secret! 🤫</p>
+      </div>
+      <div class="error-message" id="errorMessage" role="alert"></div>
+    </section>
+    <footer>Made with Christmas spirit ✨ <a href="{{ url_for('admin_login') }}">Admin</a></footer>
+  </main>
+  <script>
+    window.GAME_CONFIG = { csrfToken: {{ csrf_token()|tojson }} };
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
