@@ -31,14 +31,14 @@
         <label for="participant">Choose your name</label>
         <select id="participant" {% if not participants %}disabled{% endif %}>
           <option value="">Select your name...</option>
-          {% for person in participants %}
+          {% for person in available %}
             <option value="{{ person.id }}">{{ person.name }}</option>
           {% endfor %}
         </select>
         <button class="primary-button" id="spinButton" {% if not participants %}disabled{% endif %}>
           <span>🎡</span> Pick My Christmas Friend
         </button>
-        <p class="small-note" id="remaining">{{ participants|length }} name(s) still waiting to play.</p>
+        <p class="small-note" id="remaining">{{ available|length }} name(s) still waiting to play.</p>
       </div>
 
       <div class="result hidden" id="result" aria-live="polite">
