@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard · Christmas Friend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell admin-page">
+    <header class="admin-header">
+      <div><div class="eyebrow">Organizer dashboard</div><h1>Welcome, Shiyas 🎄</h1><p>Manage players and track the Christmas Friend draw.</p></div>
+      <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="outline-button">Log out</button></form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+
+    <section class="admin-card">
+      <div class="section-heading"><div><h2>Participants</h2><p>{{ participants|length }} people in the game</p></div><span class="status-pill {{ 'started' if started else '' }}">{{ 'Game started' if started else 'Not started' }}</span></div>
+      {% if not started %}
+      <form class="add-form" method="post" action="{{ url_for('add_participant') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input name="name" maxlength="35" required placeholder="Enter participant name">
+        <button class="primary-button compact" type="submit">＋ Add name</button>
+      </form>
+      {% else %}
+      <p class="locked-note">The player list is locked because the first draw has happened. Reset the game to edit names.</p>
+      {% endif %}
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>Participant</th><th>Christmas friend</th><th>Status</th>{% if not started %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for person in participants %}
+          <tr>
+            <td>{{ person.name }}</td>
+            <td>{% if person.friend_name %}{{ person.name }} : {{ person.friend_name }}{% else %}<span class="muted">Not assigned yet</span>{% endif %}</td>
+            <td><span class="status-text {{ 'done' if person.played_at else '' }}">{{ 'Completed' if person.played_at else 'Waiting' }}</span></td>
+            {% if not started %}<td><form method="post" action="{{ url_for('remove_participant', participant_id=person.id) }}" onsubmit="return confirm('Remove {{ person.name }}?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="remove-button" aria-label="Remove {{ person.name }}">×</button></form></td>{% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty-row">No participants yet. Add names above to get started.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <div class="admin-actions">
+        <a class="outline-button" href="{{ url_for('home') }}">View player page</a>
+        <form method="post" action="{{ url_for('reset_game') }}" onsubmit="return confirm('Reset all assignments and let everyone play again?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="danger-button" type="submit">↻ Reset game</button>
+        </form>
+      </div>
+      <p class="privacy-note">Assignments are visible only in this password-protected admin dashboard. Players see only their own result.</p>
+    </section>
+  </main>
+</body>
+</html>
