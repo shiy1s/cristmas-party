@@ -113,7 +113,21 @@
         console.info("Wheel sound is unavailable in this browser.", audioError);
       }
 
+      // Aim the fixed top pointer at the exact centre of the assigned friend's slice.
+      const friendIndex = labels.findIndex(label =>
+        label.textContent.trim().toLocaleLowerCase() === String(data.friend).trim().toLocaleLowerCase()
+      );
+      if (friendIndex < 0) {
+        throw new Error("The assigned friend is missing from the wheel. Refresh the page and try again.");
+      }
+      const sliceAngle = 360 / labels.length;
+      const targetAngle = (360 - friendIndex * sliceAngle) % 360;
+      const fullTurns = 5;
+      const finalRotation = fullTurns * 360 + targetAngle;
+
       wheel.classList.remove("spin-animation");
+      wheel.style.transform = "rotate(0deg)";
+      wheel.style.setProperty("--spin-to", `${finalRotation}deg`);
       void wheel.offsetWidth;
       const stopped = waitForWheelToStop();
       wheel.classList.add("spin-animation");
