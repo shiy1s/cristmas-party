@@ -17,7 +17,14 @@
     <section class="game-card">
       <div class="wheel-frame">
         <div class="pointer"></div>
-        <div class="wheel" id="wheel"><div class="wheel-center">🎁</div></div>
+        <div class="wheel" id="wheel">
+          <div class="wheel-names" id="wheelNames" aria-hidden="true">
+            {% for person in participants %}
+              <span>{{ person.name }}</span>
+            {% endfor %}
+          </div>
+          <div class="wheel-center">🎁</div>
+        </div>
       </div>
 
       <div class="game-form" id="gameForm">
