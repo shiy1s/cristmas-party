@@ -7,8 +7,8 @@
 .wheel-names span{position:absolute;z-index:1;width:27%;max-width:92px;text-align:center;color:#fff8e9;font-size:clamp(9px,2.3vw,12px);font-weight:800;line-height:1.12;overflow-wrap:anywhere;text-shadow:0 1px 3px #17251b,0 0 4px #17251b;transform-origin:center}
 .wheel-center{z-index:3}
 .spin-animation{animation:spin 5.8s cubic-bezier(.12,.72,.08,1) forwards}
-@keyframes spin{from{transform:rotate(0)}to{transform:rotate(1980deg)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(var(--spin-to, 1800deg))}}
 @media(prefers-reduced-motion:reduce){.spin-animation{animation-duration:5.8s;animation-timing-function:linear}}
 
-/* Thin dividers make each player's equal slice easy to see. */
-.wheel-names{background:repeating-conic-gradient(transparent 0deg 0.7deg,#fff2ca 0.7deg 1deg);}
+/* Keep each pie segment a clean, solid color. */
+.wheel-names{background:transparent;}
