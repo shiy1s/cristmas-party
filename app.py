@@ -94,10 +94,13 @@ def make_assignments(conn):
 def home():
     with db() as conn:
         people = conn.execute(
+            "SELECT id, name FROM participants ORDER BY name COLLATE NOCASE"
+        ).fetchall()
+        available = conn.execute(
             "SELECT id, name FROM participants WHERE played_at IS NULL ORDER BY name COLLATE NOCASE"
         ).fetchall()
         total = conn.execute("SELECT COUNT(*) AS n FROM participants").fetchone()["n"]
-    return render_template("index.html", participants=people, total=total)
+    return render_template("index.html", participants=people, available=available, total=total)
 
 
 @app.get("/api/status")
