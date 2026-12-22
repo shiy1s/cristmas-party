@@ -1,26 +1,80 @@
 (() => {
   const wheel = document.getElementById("wheel");
+  const wheelNames = document.getElementById("wheelNames");
   const select = document.getElementById("participant");
   const button = document.getElementById("spinButton");
   const result = document.getElementById("result");
   const friendName = document.getElementById("friendName");
   const errorMessage = document.getElementById("errorMessage");
   const remaining = document.getElementById("remaining");
+  const SPIN_DURATION = 5800;
   let spinning = false;
+  let audioContext = null;
+  let soundTimer = null;
+
+  // Spread every participant name evenly around the wheel.
+  const labels = wheelNames ? [...wheelNames.querySelectorAll("span")] : [];
+  labels.forEach((label, index) => {
+    const angle = (index / Math.max(labels.length, 1)) * Math.PI * 2 - Math.PI / 2;
+    const radius = 39;
+    label.style.left = `${50 + Math.cos(angle) * radius}%`;
+    label.style.top = `${50 + Math.sin(angle) * radius}%`;
+  });
+
+  function playTick() {
+    if (!audioContext) return;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.value = 1050;
+    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.045, audioContext.currentTime + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.035);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.04);
+  }
+
+  function startWheelSound() {
+    const startedAt = performance.now();
+    const tick = () => {
+      const elapsed = performance.now() - startedAt;
+      if (elapsed >= SPIN_DURATION) {
+        soundTimer = null;
+        return;
+      }
+      playTick();
+      // The ticks become progressively slower as the wheel loses speed.
+      const progress = elapsed / SPIN_DURATION;
+      const nextDelay = 65 + Math.pow(progress, 2.2) * 440;
+      soundTimer = window.setTimeout(tick, nextDelay);
+    };
+    tick();
+  }
+
+  function stopWheelSound() {
+    if (soundTimer !== null) window.clearTimeout(soundTimer);
+    soundTimer = null;
+  }
+
+  function waitForWheelToStop() {
+    return new Promise(resolve => {
+      wheel.addEventListener("animationend", resolve, { once: true });
+    });
+  }
 
   button?.addEventListener("click", async () => {
     if (spinning || !select.value) {
       if (!select.value) errorMessage.textContent = "Choose your name first.";
       return;
     }
+
     spinning = true;
     button.disabled = true;
     select.disabled = true;
     errorMessage.textContent = "";
     result.classList.add("hidden");
-    wheel.classList.remove("spin-animation");
-    void wheel.offsetWidth;
-    wheel.classList.add("spin-animation");
     button.innerHTML = "<span>✨</span> Picking your friend...";
 
     try {
@@ -35,16 +89,35 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not complete the draw.");
-      window.setTimeout(() => {
-        friendName.textContent = data.friend;
-        result.classList.remove("hidden");
-        remaining.textContent = data.remaining === 0
-          ? "Everyone has picked their Christmas friend!"
-          : data.remaining + " player(s) still waiting.";
-        button.textContent = "Pick completed ✓";
-        button.disabled = true;
-      }, 3600);
+
+      // Audio starts only after the user's click, so the browser permits it.
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioContext = audioContext || new AudioContextClass();
+          if (audioContext.state === "suspended") await audioContext.resume();
+          startWheelSound();
+        }
+      } catch (audioError) {
+        console.info("Wheel sound is unavailable in this browser.", audioError);
+      }
+
+      wheel.classList.remove("spin-animation");
+      void wheel.offsetWidth;
+      const stopped = waitForWheelToStop();
+      wheel.classList.add("spin-animation");
+      await stopped;
+      stopWheelSound();
+
+      friendName.textContent = data.friend;
+      result.classList.remove("hidden");
+      remaining.textContent = data.remaining === 0
+        ? "Everyone has picked their Christmas friend!"
+        : data.remaining + " player(s) still waiting.";
+      button.textContent = "Pick completed ✓";
+      button.disabled = true;
     } catch (error) {
+      stopWheelSound();
       wheel.classList.remove("spin-animation");
       errorMessage.textContent = error.message;
       select.disabled = false;
