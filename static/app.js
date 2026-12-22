@@ -12,14 +12,25 @@
   let audioContext = null;
   let soundTimer = null;
 
-  // Spread every participant name evenly around the wheel.
+  // Give each participant one equal pie slice and point their label inward.
   const labels = wheelNames ? [...wheelNames.querySelectorAll("span")] : [];
-  labels.forEach((label, index) => {
-    const angle = (index / Math.max(labels.length, 1)) * Math.PI * 2 - Math.PI / 2;
-    const radius = 39;
-    label.style.left = `${50 + Math.cos(angle) * radius}%`;
-    label.style.top = `${50 + Math.sin(angle) * radius}%`;
-  });
+  const sliceColors = ["#b9273c", "#1d704b", "#d69b32", "#285b85", "#8b477d", "#397d78"];
+  if (labels.length) {
+    const slice = 360 / labels.length;
+    const stops = labels.map((_, index) => {
+      const start = index * slice;
+      const end = (index + 1) * slice;
+      return `${sliceColors[index % sliceColors.length]} ${start}deg ${end}deg`;
+    });
+    wheel.style.background = `conic-gradient(from ${-slice / 2}deg, ${stops.join(",")})`;
+    labels.forEach((label, index) => {
+      const angle = (index * slice - 90) * Math.PI / 180;
+      const radius = 31;
+      label.style.left = `${50 + Math.cos(angle) * radius}%`;
+      label.style.top = `${50 + Math.sin(angle) * radius}%`;
+      label.style.transform = `translate(-50%, -50%) rotate(${index * slice + 90}deg)`;
+    });
+  }
 
   function playTick() {
     if (!audioContext) return;
