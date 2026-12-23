@@ -10,7 +10,7 @@ from flask import Flask, abort, flash, jsonify, redirect, render_template, reque
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
-DB_PATH = BASE_DIR / "instance" / "christmas_friend.sqlite3"
+DB_PATH = Path(os.getenv("DATABASE_PATH") or ("/tmp/christmas_friend.sqlite3" if os.getenv("VERCEL") else str(BASE_DIR / "instance" / "christmas_friend.sqlite3")))
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or secrets.token_hex(32)
@@ -18,7 +18,7 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 
 
 def db():
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
