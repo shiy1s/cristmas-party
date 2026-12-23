@@ -103,11 +103,6 @@ def home():
     return render_template("index.html", participants=people, available=available, total=total)
 
 
-@app.get("/scanner")
-def qr_scanner():
-    return render_template("scanner.html")
-
-
 @app.get("/api/status")
 def status():
     with db() as conn:
