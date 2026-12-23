@@ -48,7 +48,7 @@
       </div>
       <div class="error-message" id="errorMessage" role="alert"></div>
     </section>
-    <footer>Made with Christmas spirit ✨ <a href="{{ url_for('scanner') }}">QR Scanner</a> · <a href="{{ url_for('admin_login') }}">Admin</a></footer>
+    <footer>Made with Christmas spirit ✨ <a href="{{ url_for('admin_login') }}">Admin</a></footer>
   </main>
   <script>
     window.GAME_CONFIG = { csrfToken: {{ csrf_token()|tojson }} };
