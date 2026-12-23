@@ -19,11 +19,34 @@
 
     <section class="admin-card">
       <div class="section-heading"><div><h2>Participants</h2><p>{{ participants|length }} people in the game</p></div><span class="status-pill {{ 'started' if started else '' }}">{{ 'Game started' if started else 'Not started' }}</span></div>
+
       {% if not started %}
       <form class="add-form" method="post" action="{{ url_for('add_participant') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input name="name" maxlength="35" required placeholder="Enter participant name">
         <button class="primary-button compact" type="submit">＋ Add name</button>
+      </form>
+      <form class="bulk-add-form" method="post" action="{{ url_for('bulk_add_participants') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="bulkNames">Add the 17 participants together</label>
+        <textarea id="bulkNames" name="names" rows="8" spellcheck="false">Navaneeth
+Nimitha
+Niranjana
+Sherbeen vp
+Aldrin
+Rishana
+jyothisree
+sangeerthana
+shiyas
+nafi
+rinshad
+safvan
+noufa
+arshida
+Aditi
+Prajwal
+Sabir sir</textarea>
+        <button class="primary-button compact" type="submit">Add all participants</button>
       </form>
       {% else %}
       <p class="locked-note">The player list is locked because the first draw has happened. Reset the game to edit names.</p>
