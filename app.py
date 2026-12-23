@@ -215,6 +215,36 @@ def add_participant():
     return redirect(url_for("admin_dashboard"))
 
 
+@app.post("/admin/bulk-add")
+@admin_required
+def bulk_add_participants():
+    require_csrf()
+    raw_names = request.form.get("names", "")
+    names = [line.strip() for line in raw_names.splitlines() if line.strip()]
+    added = 0
+    duplicates = 0
+    invalid = 0
+    with db() as conn:
+        if game_started(conn):
+            flash("The game has started. Reset the game before changing the player list.", "error")
+        else:
+            for name in names:
+                if len(name) > 35:
+                    invalid += 1
+                    continue
+                try:
+                    conn.execute("INSERT INTO participants (name) VALUES (?)", (name,))
+                    added += 1
+                except sqlite3.IntegrityError:
+                    duplicates += 1
+            summary = f"{added} participant(s) added."
+            if duplicates:
+                summary += f" {duplicates} duplicate(s) skipped."
+            if invalid:
+                summary += f" {invalid} name(s) skipped because they exceed 35 characters."
+            flash(summary, "success" if added else "error")
+    return redirect(url_for("admin_dashboard"))
+
 @app.post("/admin/remove/<int:participant_id>")
 @admin_required
 def remove_participant(participant_id):
