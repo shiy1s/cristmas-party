@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d30">
+  <title>QR Code Scanner · Christmas Friend</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page-shell scanner-shell">
+    <header class="scanner-intro">
+      <div class="eyebrow">Quick scan</div>
+      <h1>QR Code Scanner <span>📷</span></h1>
+      <p>Scan a QR code with your camera or choose an image from your device.</p>
+    </header>
+
+    <section class="game-card scanner-card">
+      <div id="reader" class="scanner-view" aria-label="QR code camera preview"></div>
+      <div class="scanner-actions">
+        <button class="primary-button" id="startScan" type="button">Start camera</button>
+        <button class="scanner-secondary" id="stopScan" type="button" disabled>Stop camera</button>
+        <label class="scanner-secondary" for="qrImage" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Scan an image</label>
+        <input class="scanner-file" id="qrImage" type="file" accept="image/*" capture="environment">
+      </div>
+      <p class="scanner-status" id="scannerStatus" role="status" aria-live="polite">Camera is off. Tap “Start camera” to begin.</p>
+
+      <section class="scanner-result hidden" id="scanResult" aria-live="polite">
+        <h2>QR code detected ✓</h2>
+        <p class="scanner-result-value" id="decodedText"></p>
+        <a id="openResult" class="hidden" href="#" target="_blank" rel="noopener noreferrer">Open link ↗</a>
+        <div class="scanner-actions">
+          <button class="scanner-secondary" id="copyResult" type="button">Copy result</button>
+          <button class="scanner-secondary" id="scanAgain" type="button">Scan another</button>
+        </div>
+      </section>
+      <a class="scanner-back" href="{{ url_for('home') }}">← Back to Christmas Friend Picker</a>
+    </section>
+    <footer>Camera access is requested only when you tap Start camera.</footer>
+  </main>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="{{ url_for('static', filename='scanner.js') }}"></script>
+</body>
+</html>
